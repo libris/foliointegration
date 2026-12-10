@@ -208,6 +208,14 @@ public class Format {
                     false
             );
 
+            populateStandardLookup(
+                    "holdings-types?query=cql.allRecords=1&limit=5000",
+                    "holdingsTypes",
+                    "__FOLIO_LOOKUP_HOLDING_TYPES_GUID",
+                    "name",
+                    false
+            );
+
         } catch (IOException ioe) {
             Storage.log("Failed startup lookup of FOLIO GUIDs or other external resources.", ioe);
             System.exit(1);

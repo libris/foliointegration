@@ -189,6 +189,9 @@ public class LibrisWriteBack {
                             itemMap.put("librisLibraryUri", libraryUri);
                             itemMap.put("instanceId", instanceId); // the folio instance GUID
                             itemMap.put("holdingId", listedHoldingMap.get("id")); // the folio holding GUID
+                            itemMap.put("holdingType", listedHoldingMap.get("holdingsTypeId")); // the folio holding type GUID (for filtering serials)
+
+                            //Storage.log(" ** Temp debug, passing holdingType: " + listedHoldingMap.get("holdingsTypeId"));
                         }
                     }
                     if (sigel.equals("S")) {

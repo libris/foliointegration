@@ -168,14 +168,20 @@ public class LibrisWriteBack {
             // Get all the items for these holdings, and split them, some are going to S, some to SRo
             List allSItems = new ArrayList();
             List allSRoItems = new ArrayList();
+            boolean thereAreSerialHoldings = false;
             for (Object holding : allHoldingsList) {
                 if (holding instanceof Map listedHoldingMap) {
+                    doReverseLookups(listedHoldingMap);
+
+                    String holdingType = (String) listedHoldingMap.get("holdingsTypeId");
+                    if (holdingType.equals("Serial"))
+                        thereAreSerialHoldings = true;
+
                     String itemsString = FolioWriting.getFromFolio("/inventory/items-by-holdings-id?offset=0&limit=2000&query=holdingsRecordId=" + listedHoldingMap.get("id"));
                     Map itemsMap = Storage.mapper.readValue(itemsString, Map.class);
 
                     // TEMP, ASSUMPTIONS ABOUT KB SIGEL BASED ON LOCATION. THIS SHOULD NOT REMAIN
                     String sigel = "S";
-                    doReverseLookups(listedHoldingMap);
                     if (listedHoldingMap.get("permanentLocationId").equals("Rogge")) {
                         sigel = "SRo";
                     }
@@ -189,9 +195,6 @@ public class LibrisWriteBack {
                             itemMap.put("librisLibraryUri", libraryUri);
                             itemMap.put("instanceId", instanceId); // the folio instance GUID
                             itemMap.put("holdingId", listedHoldingMap.get("id")); // the folio holding GUID
-                            itemMap.put("holdingType", listedHoldingMap.get("holdingsTypeId")); // the folio holding type GUID (for filtering serials)
-
-                            //Storage.log(" ** Temp debug, passing holdingType: " + listedHoldingMap.get("holdingsTypeId"));
                         }
                     }
                     if (sigel.equals("S")) {
@@ -202,11 +205,14 @@ public class LibrisWriteBack {
                 }
             }
 
-            doReverseLookups(allSItems);
-            writeItemList(allSItems, "https://libris.kb.se/library/S", "S", librisInstanceUri, librisAuthToken);
+            // Serial holdings means we should *NOT* write anything to libris (or the component lists explode).
+            if (!thereAreSerialHoldings) {
+                doReverseLookups(allSItems);
+                writeItemList(allSItems, "https://libris.kb.se/library/S", "S", librisInstanceUri, librisAuthToken);
 
-            doReverseLookups(allSRoItems);
-            writeItemList(allSRoItems, "https://libris.kb.se/library/SRo", "SRo", librisInstanceUri, librisAuthToken);
+                doReverseLookups(allSRoItems);
+                writeItemList(allSRoItems, "https://libris.kb.se/library/SRo", "SRo", librisInstanceUri, librisAuthToken);
+            }
 
             return true;
 

@@ -174,7 +174,7 @@ public class LibrisWriteBack {
                     doReverseLookups(listedHoldingMap);
 
                     String holdingType = (String) listedHoldingMap.get("holdingsTypeId");
-                    if (holdingType.equals("Serial"))
+                    if (holdingType != null && holdingType.equals("Serial"))
                         thereAreSerialHoldings = true;
 
                     String itemsString = FolioWriting.getFromFolio("/inventory/items-by-holdings-id?offset=0&limit=2000&query=holdingsRecordId=" + listedHoldingMap.get("id"));

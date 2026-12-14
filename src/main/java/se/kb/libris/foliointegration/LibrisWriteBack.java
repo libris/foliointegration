@@ -434,6 +434,11 @@ public class LibrisWriteBack {
         if (response == null)
             return null;
 
+        if (response[2].equals("400")) {
+            Storage.log("Bad shelfsequence name, ignoring: \"" + name + "\"");
+            return new HashMap<>();
+        }
+
         if (response[2].equals("200")) {
             Map searchResultMap = Storage.mapper.readValue(response[0], Map.class);
             if (searchResultMap.containsKey("items")) {
